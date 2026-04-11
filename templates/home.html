@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    :root {
+      --bg: #0b1320;
+      --panel: rgba(10, 24, 42, 0.82);
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #93a4ba;
+      --accent: #8fb8ff;
+      --accent-strong: #5d92ff;
+      --ok: #93f5c3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(93, 146, 255, 0.28), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(147, 245, 195, 0.18), transparent 28%),
+        linear-gradient(140deg, #08101b 0%, #0f1727 55%, #0b1320 100%);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(920px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      max-width: 62ch;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0 28px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #08101b;
+      padding: 16px 32px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: rgba(8, 16, 27, 0.46);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    code,
+    pre {
+      font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", monospace;
+    }
+
+    a {
+      color: var(--ok);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .more-link {
+      display: inline-block;
+      margin-bottom: 22px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .guide {
+      margin-top: 36px;
+    }
+
+    .docs {
+      margin-top: 36px;
+    }
+
+    .label {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: rgba(8, 16, 27, 0.28);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    details pre {
+      margin-top: 14px;
+    }
+
+    .md-body {
+      margin-top: 14px;
+      color: var(--text);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .md-body h1,
+    .md-body h2,
+    .md-body h3 {
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 18px 0 10px;
+    }
+
+    .md-body h1 {
+      font-size: 1.6rem;
+    }
+
+    .md-body h2 {
+      font-size: 1.2rem;
+    }
+
+    .md-body p,
+    .md-body li {
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .md-body ul,
+    .md-body ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+
+    .md-body pre {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.55);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .md-body code {
+      font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", monospace;
+    }
+
+    .md-body :not(pre)>code {
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(143, 184, 255, 0.16);
+    }
+
+    .md-body a {
+      color: var(--ok);
+    }
+
+    ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    li+li {
+      margin-top: 8px;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p class="muted">{{ kicker }}</p>
+    <h1>{{ heading }}</h1>
+    <p>{{ description }}</p>
+    <a class="more-link" href="#guide">{{ more_label }}</a>
+    <div class="actions">
+      <button id="create">{{ create_button }}</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <span class="label">{{ headers_label }}</span>
+        <pre>{{ headers_body }}</pre>
+      </section>
+      <section class="card">
+        <span class="label">{{ example_label }}</span>
+        <pre>{{ example_body }}</pre>
+      </section>
+    </div>
+
+    <section id="result" class="card result">
+      <span class="label">{{ new_session_label }}</span>
+      <pre id="result-text"></pre>
+    </section>
+
+    <section id="guide" class="card guide">
+      <span class="label">{{ guide_label }}</span>
+      <p>{{ guide_intro }}</p>
+      <ol>
+        <li>{{ guide_step_1 }}</li>
+        <li>{{ guide_step_2 }}</li>
+        <li>{{ guide_step_3 }}</li>
+      </ol>
+    </section>
+
+    <section class="card docs">
+      <span class="label">{{ docs_title }}</span>
+      <details>
+        <summary>{{ docs_summary }}</summary>
+        <div class="md-body">{{ docs_body }}</div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const createButton = document.getElementById("create");
+    const resultBox = document.getElementById("result");
+    const resultText = document.getElementById("result-text");
+
+    function fmtDate(value) {
+      return new Date(value).toLocaleString();
+    }
+
+    createButton.addEventListener("click", async () => {
+      createButton.disabled = true;
+      try {
+        const response = await fetch("/api/sessions", {method: "POST"});
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.message || "{{ session_creation_failed }}");
+        }
+
+        resultBox.classList.add("visible");
+        resultText.textContent =
+          `{{ code_label }}: ${payload.code}\n` +
+          `{{ domain_label }}: ${payload.hostname}\n` +
+          `{{ results_label }}: ${payload.results_url}\n` +
+          `{{ api_label }}: ${payload.api_url}\n` +
+          `{{ expires_label }}: ${fmtDate(payload.expires_at_ms)}`;
+      } catch (error) {
+        resultBox.classList.add("visible");
+        resultText.textContent = `{{ error_prefix }}: ${error.message}`;
+      } finally {
+        createButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+
+</html>

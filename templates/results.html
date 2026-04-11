@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title_prefix }} {{ code }}</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: rgba(255, 255, 255, 0.86);
+      --line: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #506077;
+      --accent: #0f766e;
+      --accent-soft: rgba(15, 118, 110, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.16), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(14, 116, 144, 0.14), transparent 24%),
+        var(--bg);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    main {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .hero, .event {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08);
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .chip {
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(15, 118, 110, 0.15);
+    }
+    .label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .events {
+      display: grid;
+      gap: 14px;
+    }
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .event-grid > div {
+      min-width: 0;
+    }
+    .field-wide {
+      grid-column: 1 / -1;
+    }
+    .event pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 14px;
+      background: #eff5fb;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", monospace;
+      font-size: 0.92rem;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    details {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #f8fbfd;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+    details pre {
+      margin-top: 14px;
+    }
+    .md-body {
+      margin-top: 14px;
+      color: var(--text);
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .md-body h1, .md-body h2, .md-body h3 {
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 18px 0 10px;
+    }
+    .md-body h1 {
+      font-size: 1.6rem;
+    }
+    .md-body h2 {
+      font-size: 1.2rem;
+    }
+    .md-body p, .md-body li {
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .md-body ul, .md-body ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    .md-body pre {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: #eff5fb;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .md-body code {
+      font-family: ui-monospace, "SFMono-Regular", "Cascadia Code", monospace;
+    }
+    .md-body :not(pre) > code {
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(15, 118, 110, 0.12);
+    }
+    .md-body a {
+      color: var(--accent);
+    }
+    .recommendations-card ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+    .recommendations-card li + li {
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <p class="muted">{{ kicker }}</p>
+      <h1>{{ hostname }}</h1>
+      <div class="meta">
+        <div class="chip">
+          <span class="label">{{ code_label }}</span>
+          <div class="value">{{ code }}</div>
+        </div>
+        <div class="chip">
+          <span class="label">{{ expires_label }}</span>
+          <div class="value" id="expires-at">{{ loading }}</div>
+        </div>
+        <div class="chip">
+          <span class="label">{{ request_count_label }}</span>
+          <div class="value" id="event-count">0</div>
+        </div>
+        <div class="chip">
+          <span class="label">{{ last_seen_label }}</span>
+          <div class="value" id="last-seen">{{ loading }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="event recommendations-card">
+      <span class="label">{{ recommendations_label }}</span>
+      <p class="muted">{{ recommendations_intro }}</p>
+      <ul id="recommendations"></ul>
+    </section>
+
+    <section class="events" id="events"></section>
+
+    <section class="event">
+      <span class="label">{{ docs_title }}</span>
+      <details>
+        <summary>{{ docs_summary }}</summary>
+        <div class="md-body">{{ docs_body }}</div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const apiPath = "{{ api_path }}";
+    const expiresAt = document.getElementById("expires-at");
+    const eventCount = document.getElementById("event-count");
+    const lastSeen = document.getElementById("last-seen");
+    const eventsNode = document.getElementById("events");
+    const recommendationsNode = document.getElementById("recommendations");
+    const TXT_UNKNOWN = "{{ unknown }}";
+    const TXT_STATUS = "{{ status_label }}";
+    const TXT_TIME = "{{ time_label }}";
+    const TXT_METHOD = "{{ method_label }}";
+    const TXT_PATH = "{{ path_label }}";
+    const TXT_DETECTION = "{{ detection_label }}";
+    const TXT_FORWARDED_PROTO = "{{ forwarded_proto_label }}";
+    const TXT_PORT = "{{ port_label }}";
+    const TXT_REMOTE_ADDR = "{{ remote_addr_label }}";
+    const TXT_CONTENT_TYPE = "{{ content_type_label }}";
+    const TXT_HOST = "{{ host_label }}";
+    const TXT_BODY_BYTES = "{{ body_bytes_label }}";
+    const TXT_QUERY_STRING = "{{ query_string_label }}";
+    const TXT_PARSED_FIELDS = "{{ parsed_fields_label }}";
+    const TXT_RAW_BODY = "{{ raw_body_label }}";
+    const TXT_RELEVANT_HEADERS = "{{ relevant_headers_label }}";
+    const TXT_NO_PARSED_FIELDS = "{{ no_parsed_fields }}";
+    const TXT_EMPTY_BODY = "{{ empty_body }}";
+    const TXT_NO_QUERY_STRING = "{{ no_query_string }}";
+    const TXT_NO_HEADERS = "{{ no_headers }}";
+    const TXT_NO_DATA_YET = "{{ no_data_yet }}";
+    const TXT_SESSION_MISSING = "{{ session_missing }}";
+    const TXT_RECOMMENDATION_NO_DATA = "{{ recommendation_no_data }}";
+    const TXT_RECOMMENDATION_MIXED_PROTOCOLS = "{{ recommendation_mixed_protocols }}";
+    const TXT_RECOMMENDATION_WSLINK_ENABLE = "{{ recommendation_wslink_enable }}";
+    const TXT_RECOMMENDATION_PWS_DISABLE = "{{ recommendation_pws_disable }}";
+    const TXT_RECOMMENDATION_SSL_PROXY = "{{ recommendation_ssl_proxy }}";
+    const TXT_RECOMMENDATION_PLAIN_HTTP = "{{ recommendation_plain_http }}";
+    const TXT_RECOMMENDATION_PATH_COPY = "{{ recommendation_path_copy }}";
+
+    function formatDate(value) {
+      if (!value) return TXT_UNKNOWN;
+      return new Date(value).toLocaleString();
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function renderEvent(event) {
+      const headers = (event.headers || [])
+        .map((item) => `${item.name}: ${item.value}`)
+        .join("\n");
+      const fields = Object.keys(event.parsed_fields || {}).length
+        ? JSON.stringify(event.parsed_fields, null, 2)
+        : TXT_NO_PARSED_FIELDS;
+      const body = event.raw_body || TXT_EMPTY_BODY;
+      const query = event.query_string || TXT_NO_QUERY_STRING;
+
+      return `
+        <article class="event">
+          <div class="event-grid">
+            <div><span class="label">${TXT_TIME}</span><div class="value">${formatDate(event.received_at_ms)}</div></div>
+            <div><span class="label">${TXT_METHOD}</span><div class="value">${escapeHtml(event.method)}</div></div>
+            <div><span class="label">${TXT_DETECTION}</span><div class="value">${escapeHtml(event.detected_protocol)} / ${escapeHtml(event.route_security)}</div></div>
+            <div><span class="label">${TXT_FORWARDED_PROTO}</span><div class="value">${escapeHtml(event.forwarded_proto || TXT_UNKNOWN)}</div></div>
+            <div><span class="label">${TXT_PORT}</span><div class="value">${escapeHtml(String(event.forwarded_port || TXT_UNKNOWN))}</div></div>
+            <div class="field-wide"><span class="label">${TXT_PATH}</span><div class="value">${escapeHtml(event.path)}</div></div>
+          </div>
+          <div class="event-grid">
+            <div><span class="label">${TXT_REMOTE_ADDR}</span><div class="value">${escapeHtml(event.remote_addr || TXT_UNKNOWN)}</div></div>
+            <div><span class="label">${TXT_CONTENT_TYPE}</span><div class="value">${escapeHtml(event.content_type || TXT_UNKNOWN)}</div></div>
+            <div><span class="label">${TXT_HOST}</span><div class="value">${escapeHtml(event.host || TXT_UNKNOWN)}</div></div>
+            <div><span class="label">${TXT_BODY_BYTES}</span><div class="value">${escapeHtml(String(event.content_length))}</div></div>
+          </div>
+          <span class="label">${TXT_QUERY_STRING}</span>
+          <pre>${escapeHtml(query)}</pre>
+          <span class="label">${TXT_PARSED_FIELDS}</span>
+          <pre>${escapeHtml(fields)}</pre>
+          <span class="label">${TXT_RAW_BODY}</span>
+          <pre>${escapeHtml(body)}</pre>
+          <span class="label">${TXT_RELEVANT_HEADERS}</span>
+          <pre>${escapeHtml(headers || TXT_NO_HEADERS)}</pre>
+        </article>
+      `;
+    }
+
+    function renderRecommendations(events) {
+      if (!events.length) {
+        recommendationsNode.innerHTML = `<li>${escapeHtml(TXT_RECOMMENDATION_NO_DATA)}</li>`;
+        return;
+      }
+
+      const hasWslink = events.some((event) => event.detected_protocol === "WSLink");
+      const hasPws = events.some((event) => event.detected_protocol === "PWS/WU");
+      const hasSsl = events.some((event) => event.route_security === "ssl");
+      const hasPlain = events.some((event) => event.route_security === "non-ssl");
+
+      const recommendations = [];
+
+      if (hasWslink && hasPws) {
+        recommendations.push(TXT_RECOMMENDATION_MIXED_PROTOCOLS);
+      }
+      if (hasWslink) {
+        recommendations.push(TXT_RECOMMENDATION_WSLINK_ENABLE);
+      }
+      if (hasPws) {
+        recommendations.push(TXT_RECOMMENDATION_PWS_DISABLE);
+      }
+      if (hasSsl) {
+        recommendations.push(TXT_RECOMMENDATION_SSL_PROXY);
+      }
+      if (hasPlain && !hasSsl) {
+        recommendations.push(TXT_RECOMMENDATION_PLAIN_HTTP);
+      }
+      recommendations.push(TXT_RECOMMENDATION_PATH_COPY);
+
+      recommendationsNode.innerHTML = recommendations
+        .map((item) => `<li>${escapeHtml(item)}</li>`)
+        .join("");
+    }
+
+    async function loadSession() {
+      const response = await fetch(apiPath, { cache: "no-store" });
+      if (!response.ok) {
+        const text = await response.text();
+        eventsNode.innerHTML = `<article class="event"><span class="label">${TXT_STATUS}</span><pre>${escapeHtml(text || TXT_SESSION_MISSING)}</pre></article>`;
+        return;
+      }
+
+      const payload = await response.json();
+      expiresAt.textContent = formatDate(payload.expires_at_ms);
+      eventCount.textContent = String(payload.events.length);
+      lastSeen.textContent = formatDate(payload.last_seen_ms);
+      renderRecommendations(payload.events);
+      eventsNode.innerHTML = payload.events.length
+        ? payload.events.slice().reverse().map(renderEvent).join("")
+        : `<article class="event"><span class="label">${TXT_STATUS}</span><pre>${TXT_NO_DATA_YET}</pre></article>`;
+    }
+
+    loadSession();
+    setInterval(loadSession, 2000);
+  </script>
+</body>
+</html>

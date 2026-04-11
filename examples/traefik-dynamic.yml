@@ -1,0 +1,35 @@
+http:
+  routers:
+    test-station-web:
+      rule: Host(`test-station.schizza.cz`) || HostRegexp(`[a-z0-9]+\\.test-station\\.schizza\\.cz`)
+      entryPoints:
+        - web
+      middlewares:
+        - test-station-non-ssl
+      service: test-station
+
+    test-station-websecure:
+      rule: Host(`test-station.schizza.cz`) || HostRegexp(`[a-z0-9]+\\.test-station\\.schizza\\.cz`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - test-station-ssl
+      tls: {}
+      service: test-station
+
+  middlewares:
+    test-station-non-ssl:
+      headers:
+        customRequestHeaders:
+          X-Test-Station-Route-Security: non-ssl
+
+    test-station-ssl:
+      headers:
+        customRequestHeaders:
+          X-Test-Station-Route-Security: ssl
+
+  services:
+    test-station:
+      loadBalancer:
+        servers:
+          - url: http://127.0.0.1:8099

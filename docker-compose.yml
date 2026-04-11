@@ -1,0 +1,14 @@
+services:
+  test-station-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: test-station-server
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    environment:
+      TEST_STATION_BIND: 0.0.0.0:8099
+      TEST_STATION_BASE_DOMAIN: test-station.schizza.cz
+      TEST_STATION_SESSION_TTL_SECS: "300"
+      TEST_STATION_MAX_BODY_BYTES: "65536"
