@@ -1,0 +1,7 @@
+target
+.git
+.gitignore
+examples
+.claude
+._*
+.DS_Store
