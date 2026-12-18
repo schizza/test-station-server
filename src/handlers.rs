@@ -203,7 +203,7 @@ async fn capture_for_session(state: AppState, request: Request<Body>, code: Stri
     session.push_event(event);
     (
         StatusCode::ACCEPTED,
-        "Captured. Open /results/{code} on the base daomain to inspect the request.",
+        "Captured. Open /results/{code} on the base domain to inspect the request.",
     )
         .into_response()
 }
