@@ -1,20 +1,42 @@
+# Dynamic configuration for Traefik v3.
+#
+# Requires one extra entry point in the static configuration, see the README:
+#
+#   entryPoints:
+#     test-station-inner:
+#       address: "127.0.0.1:8443"
+#       proxyProtocol:
+#         trustedIPs:
+#           - "127.0.0.1/32"
+
 http:
   routers:
     test-station-web:
-      rule: Host(`test-station.schizza.cz`) || HostRegexp(`[a-z0-9]+\\.test-station\\.schizza\\.cz`)
+      rule: Host(`test-station.schizza.cz`) || HostRegexp(`^[a-z0-9]+\.test-station\.schizza\.cz$`)
       entryPoints:
         - web
       middlewares:
         - test-station-non-ssl
       service: test-station
 
+    # The base domain is only opened by browsers, so it keeps Traefik's default TLS options.
     test-station-websecure:
-      rule: Host(`test-station.schizza.cz`) || HostRegexp(`[a-z0-9]+\\.test-station\\.schizza\\.cz`)
+      rule: Host(`test-station.schizza.cz`)
       entryPoints:
         - websecure
       middlewares:
         - test-station-ssl
       tls: {}
+      service: test-station
+
+    # Station traffic over HTTPS, after `test-station-legacy-tls` below has terminated TLS.
+    test-station-inner:
+      rule: HostRegexp(`^[a-z0-9]+\.test-station\.schizza\.cz$`)
+      entryPoints:
+        - test-station-inner
+      middlewares:
+        - test-station-ssl
+        - test-station-forwarded-https
       service: test-station
 
   middlewares:
@@ -28,8 +50,59 @@ http:
         customRequestHeaders:
           X-Test-Station-Route-Security: ssl
 
+    # The inner entry point is plain HTTP, so restore what the station actually used.
+    test-station-forwarded-https:
+      headers:
+        customRequestHeaders:
+          X-Forwarded-Proto: https
+          X-Forwarded-Port: "443"
+
   services:
     test-station:
       loadBalancer:
         servers:
           - url: http://127.0.0.1:8099
+
+# Session subdomains get their own TLS options.
+#
+# Some stations (e.g. Bresser 7003700) offer only plain RSA key exchange with AES-CBC.
+# Traefik rejects those by default, so the TLS handshake fails and nothing is captured.
+#
+# Traefik applies named TLS options to HTTP routers only for `Host()` rules, never for
+# `HostRegexp()`. A TCP router does honour them for `HostSNIRegexp()`, so it terminates
+# TLS for the session subdomains and hands the plain HTTP stream to the inner entry
+# point. That keeps the weak suites away from every other service on this Traefik.
+tcp:
+  routers:
+    test-station-legacy-tls:
+      rule: HostSNIRegexp(`^[a-z0-9]+\.test-station\.schizza\.cz$`)
+      entryPoints:
+        - websecure
+      tls:
+        options: test-station-legacy
+      service: test-station-inner
+
+  services:
+    test-station-inner:
+      loadBalancer:
+        # PROXY protocol carries the station's real IP to the inner entry point.
+        proxyProtocol:
+          version: 2
+        servers:
+          - address: "127.0.0.1:8443"
+
+tls:
+  options:
+    test-station-legacy:
+      minVersion: VersionTLS12
+      cipherSuites:
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256
+        # Legacy stations only. A client that offers anything above never gets these.
+        - TLS_RSA_WITH_AES_128_CBC_SHA256
+        - TLS_RSA_WITH_AES_256_CBC_SHA
+        - TLS_RSA_WITH_AES_128_CBC_SHA

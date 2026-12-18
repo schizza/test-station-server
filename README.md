@@ -59,6 +59,35 @@ Note for Traefik v3:
 - use `HostRegexp(\`[a-z0-9]+\.test-station\.your-domain\.tld\`)` for wildcard subdomains
 - the older syntax `HostRegexp(\`{code:[a-z0-9]+}.test-station.your-domain.tld\`)` is tied to v2 syntax and in v3 often results in the router not matching the request at all
 - if the base domain opens but the subdomain returns `404 page not found`, the problem is usually the `HostRegexp` match or a missing wildcard DNS record
+- write the regular expression with single backslashes (`\.`), a doubled backslash (`\\.`) inside the backticks never matches a hostname
+
+### Stations with legacy TLS ciphers
+
+Some stations, for example the Bresser 7003700, offer only plain RSA key exchange with AES-CBC cipher suites.
+Traefik rejects those by default.
+The TLS handshake then fails before any request is sent, so the session stays empty and the only trace is a debug line in the Traefik log:
+
+```text
+http: TLS handshake error from <ip>: tls: no cipher suite supported by both client and server; client offered: [3d 35 3c 2f ff]
+```
+
+The example configuration therefore gives the session subdomains their own TLS options that also accept these suites.
+Named TLS options are applied to HTTP routers only for `Host()` rules, never for `HostRegexp()`.
+A TCP router does honour them for `HostSNIRegexp()`, so the example terminates TLS for the session subdomains in a TCP router and passes the plain HTTP stream to an extra local entry point.
+The weak suites stay limited to the session subdomains, the base domain and every other service on the same Traefik keep the default TLS options.
+
+The extra entry point has to be added to the static configuration:
+
+```yaml
+entryPoints:
+  test-station-inner:
+    address: "127.0.0.1:8443"
+    proxyProtocol:
+      trustedIPs:
+        - "127.0.0.1/32"
+```
+
+PROXY protocol between the TCP router and the inner entry point keeps the real IP address of the station in `X-Forwarded-For`.
 
 ## Routing Model
 
