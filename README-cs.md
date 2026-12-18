@@ -50,6 +50,35 @@ Poznámka k Traefik v3:
 - pro wildcard subdomény použijte `HostRegexp(\`[a-z0-9]+\.test-station\.your-domain\.tld\`)`
 - starší zápis `HostRegexp(\`{code:[a-z0-9]+}.test-station.your-domain.tld`)` je vázaný na v2 syntax a na v3 často skončí tím, že router request vůbec nechytí
 - pokud se base doména otevře, ale subdoména vrací `404 page not found`, bývá problém právě v `HostRegexp` matchi nebo v chybějícím wildcard DNS záznamu
+- regulární výraz pište s jedním zpětným lomítkem (`\.`), zdvojené lomítko (`\\.`) uvnitř zpětných apostrofů žádný hostname nechytí
+
+### Stanice se starými TLS šiframi
+
+Některé stanice, například Bresser 7003700, nabízí jen šifry s výměnou klíčů přes RSA a AES-CBC.
+Traefik je ve výchozím nastavení odmítá.
+TLS handshake pak selže dřív, než stanice pošle request, takže session zůstane prázdná a jedinou stopou je ladicí řádek v logu Traefiku:
+
+```text
+http: TLS handshake error from <ip>: tls: no cipher suite supported by both client and server; client offered: [3d 35 3c 2f ff]
+```
+
+Příklad konfigurace proto dává session subdoménám vlastní TLS volby, které tyto šifry přijímají.
+Pojmenované TLS volby se u HTTP routerů uplatní jen pro pravidla `Host()`, nikdy pro `HostRegexp()`.
+TCP router je pro `HostSNIRegexp()` respektuje, takže příklad ukončuje TLS pro session subdomény v TCP routeru a čistý HTTP provoz předává na další lokální entry point.
+Slabé šifry tak zůstávají jen na session subdoménách, base doména a všechny ostatní služby na stejném Traefiku si nechávají výchozí TLS volby.
+
+Další entry point je potřeba přidat do statické konfigurace:
+
+```yaml
+entryPoints:
+  test-station-inner:
+    address: "127.0.0.1:8443"
+    proxyProtocol:
+      trustedIPs:
+        - "127.0.0.1/32"
+```
+
+PROXY protokol mezi TCP routerem a vnitřním entry pointem zachová skutečnou IP adresu stanice v `X-Forwarded-For`.
 
 ## Routing model
 
